@@ -523,7 +523,8 @@ bool Server::shouldExclude(const String& name, const String& id) {
 
 bool Server::shouldExclude(const String& name, const String& id, const std::vector<String>& include) {
     traceScope();
-    if (name.containsIgnoreCase("AGridder") || name.containsIgnoreCase("AudioGridder")) {
+    if (name.containsIgnoreCase("AGridder") || name.containsIgnoreCase("AudioGridder") ||
+        name.containsIgnoreCase("OpenGridder")) {
         return true;
     }
     if (include.size() > 0) {
@@ -1101,12 +1102,12 @@ void Server::checkPort() {
 #ifdef JUCE_MAC
     // Waves is spawning a WavesLocalServer on macOS, that inherits the AG master socket and thus blocks the AG
     // server port. Trying to automatically kill any process, that binds to the AG server port before creating the
-    // master socket.
+    // master socket. Only Waves helpers and stale AudioGridder servers are killed, never another app on the port.
     args.add("lsof");
     args.add("-nP");
     args.add("-iTCP:" + String(port));
     if (proc.start(args, ChildProcess::wantStdOut)) {
-        std::regex re("^[^ ]+ +(\\d+) +.*\\(LISTEN\\)$");
+        std::regex re("^(?:Waves|AudioGrid)[^ ]* +(\\d+) +.*\\(LISTEN\\)$");
         std::smatch match;
         auto out = proc.readAllProcessOutput();
         for (auto& line : StringArray::fromLines(out)) {

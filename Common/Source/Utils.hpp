@@ -489,6 +489,16 @@ inline T jsonGetValue(const json& j, const String& name, const T& def) {
     }
 }
 
+// Accept 1/0 for a bool: OpenGridder up to 0.3.0-alpha wrote numbers into this config.
+template <>
+inline bool jsonGetValue(const json& j, const String& name, const bool& def) {
+    if (!jsonHasValue(j, name)) {
+        return def;
+    }
+    auto& v = j[name.toStdString()];
+    return v.is_number() ? v.get<double>() != 0 : v.get<bool>();
+}
+
 template <>
 inline String jsonGetValue(const json& cfg, const String& name, const String& def) {
     return jsonGetValue(cfg, name, def.toStdString());
